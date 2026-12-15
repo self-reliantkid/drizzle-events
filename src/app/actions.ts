@@ -17,13 +17,13 @@ export async function signup(_prev: unknown, formData: FormData): Promise<Signup
         return { status: "invalid" };
     }
 
-    const event = await getEvent(currentEventSlug);
-
-    if (!event) {
-        return { status: "error" };
-    }
-
     try {
+        const event = await getEvent(currentEventSlug);
+
+        if (!event) {
+            return { status: "error" };
+        }
+        
         const result = await createSignup({ eventId: event.id, email: email, name: name });
         if (result.status === "created") {
             const sentEmail = await sendVerificationEmail({ to: email, token: result.token, eventName: event.name });
