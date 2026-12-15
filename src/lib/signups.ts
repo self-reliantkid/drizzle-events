@@ -6,7 +6,7 @@ import { discountPct } from "./config";
 
 type CreateSignupResult = { status: "exists" } | { status: "created"; token: string };
 
-type VerifyResult = { status: "invalid" } | { status: "verified"; viewToken: string };
+export type VerifyResult = { status: "invalid" } | { status: "verified"; viewToken: string };
 
 interface CreateSignupProps {
     eventId: number;
