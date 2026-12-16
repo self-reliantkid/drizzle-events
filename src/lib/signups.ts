@@ -4,7 +4,9 @@ import { normalizeEmail } from "./normalize";
 import { generateToken, hashToken, generateVoucherCode } from "./codes";
 import { discountPct } from "./config";
 
-type CreateSignupResult = { status: "exists" } | { status: "created"; token: string };
+const RESEND_COOLDOWN_SECONDS = 300;
+
+type CreateSignupResult = { status: "exists" } | { status: "created"; token: string } | { status: "resend-verification"; token: string; email: string } | { status: "resend-voucher"; viewToken: string; email: string };
 
 export type VerifyResult = { status: "invalid" } | { status: "verified"; viewToken: string };
 
@@ -23,14 +25,51 @@ export async function createSignup({ eventId, email, name }: CreateSignupProps):
     const tokenHash = hashToken(token);
 
     const result = await turso.execute({
-        sql: "INSERT into signups(event_id, email, email_normalized, name, verify_token_hash, verify_token_expires_at, created_at) VALUES(?, ?, ?, ?, ?, ?, ?) ON CONFLICT(event_id, email_normalized) DO NOTHING",
-        args: [eventId, email.trim(), normalizedEmail, name ?? null, tokenHash, expiresAt, now],
+        sql: "INSERT into signups(event_id, email, email_normalized, name, verify_token_hash, verify_token_expires_at, created_at, last_emailed_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(event_id, email_normalized) DO NOTHING",
+        args: [eventId, email.trim(), normalizedEmail, name ?? null, tokenHash, expiresAt, now, now],
     });
 
     const rowsAffected = result.rowsAffected;
 
     if (rowsAffected === 0) {
-        return { status: "exists" }
+        const claim = await turso.execute({
+            sql: "UPDATE signups SET last_emailed_at = ? WHERE event_id = ? AND email_normalized = ? AND (last_emailed_at IS NULL OR last_emailed_at < ?) RETURNING id, verified_at, email",
+            args: [now, eventId, normalizedEmail, now - RESEND_COOLDOWN_SECONDS],
+        });
+
+        if (claim.rows.length === 0) {
+            return { status: "exists" };
+        }
+
+        const signupId = Number(claim.rows[0].id);
+        const verifiedAt = claim.rows[0].verified_at;
+
+        if (verifiedAt === null) {
+            const tokenUpdate = await turso.execute({
+                sql: "UPDATE signups SET verify_token_hash = ?, verify_token_expires_at = ? WHERE id = ? AND verified_at IS NULL",
+                args: [tokenHash, expiresAt, signupId],
+            });
+
+            if (tokenUpdate.rowsAffected === 0) {
+                return { status: "exists" };
+            }
+
+            return { status: "resend-verification", token, email: String(claim.rows[0].email) };
+
+        }
+
+        const viewToken = generateToken();
+
+        const voucherUpdate = await turso.execute({
+            sql: "UPDATE vouchers SET view_token_hash = ? WHERE signup_id = ?",
+            args: [hashToken(viewToken), signupId],
+        });
+
+        if (voucherUpdate.rowsAffected === 0) {
+            return { status: "exists" };
+        }
+
+        return { status: "resend-voucher", viewToken, email: String(claim.rows[0].email) };
     }
 
     return { status: "created", token };
