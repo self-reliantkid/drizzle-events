@@ -12,12 +12,16 @@ export function SignupForm() {
         "invalid": "That email doesn't look right.",
         "error": "Something went wrong, please try again.",
         "idle": "",
+        "limited": "Too many attempts. Please wait a few minutes and try again.",
+        "busy": "We're at capacity today. Please try again tomorrow.",
     };
 
     const tone: Record<SignupState["status"], string> = {
         sent: "mt-4 rounded-lg p-3 text-sm bg-success/15",
         invalid: "mt-4 rounded-lg p-3 text-sm bg-error/15",
         error: "mt-4 rounded-lg p-3 text-sm bg-error/15",
+        limited: "mt-4 rounded-lg p-3 text-sm bg-error/15",
+        busy: "mt-4 rounded-lg p-3 text-sm bg-error/15",
         idle: "",
     };
 
