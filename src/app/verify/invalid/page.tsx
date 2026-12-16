@@ -2,9 +2,9 @@ import Link from "next/link";
 
 export default function InvalidPage() {
     return (
-        <section>
-            <h1>This link is invalid</h1>
-            <Link href="/">Back to home</Link>
-        </section>
+        <main className="flex flex-col items-center justify-center min-h-dvh px-5 gap-4 text-center">
+            <h1 className="text-2xl font-bold">This link is invalid</h1>
+            <Link href="/" className="w-full max-w-xl cursor-pointer block text-center text-neutral-dark px-8 py-3 font-medium rounded-lg border-2 border-neutral-dark text-lg bg-primary hover:bg-primary-dark active:bg-primary-darker transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-dark">Back to home</Link>
+        </main>
     );
 }

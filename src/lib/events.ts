@@ -1,5 +1,6 @@
 import "server-only";
 import { turso } from "./db";
+import { cacheLife, cacheTag } from "next/cache";
 
 
 export type EventRecord = {
@@ -11,6 +12,10 @@ export type EventRecord = {
 }
 
 export async function getEvent(slug: string): Promise<EventRecord | null> {
+    "use cache";
+    cacheLife("hours");
+    cacheTag("events", `event-${slug}`);
+        
     const { rows } = await turso.execute({
         sql: "SELECT id, slug, name, starts_at, created_at from events WHERE slug = (?)",
         args: [slug],

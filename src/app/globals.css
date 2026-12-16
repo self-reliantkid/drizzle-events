@@ -3,6 +3,7 @@
 
 @theme {
 	--font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+	--font-pixel: "Pixel Sans", monospace;
 
 	--color-primary: #5BC0EB;
 	--color-primary-dark: #39AEDB;
