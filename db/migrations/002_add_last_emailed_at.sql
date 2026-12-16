@@ -1,0 +1,1 @@
+ALTER TABLE signups ADD COLUMN last_emailed_at INTEGER;
