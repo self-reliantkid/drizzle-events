@@ -2,7 +2,14 @@ import { voucherState, VoucherState } from "@/lib/voucher-state";
 import { getVoucher } from "@/lib/vouchers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Ticket } from "@/components/Ticket";
+import { PartyIcon } from "@/components/PartyIcon";
+import { dateFormat } from "@/lib/format";
 
+
+function getCurrentUnixTimestamp(): number {
+    return Math.floor(Date.now() / 1000);
+}
 
 async function VoucherContent({ params }: { params: Promise<{ token: string }> }) {
     const { token } = await params;
@@ -12,7 +19,7 @@ async function VoucherContent({ params }: { params: Promise<{ token: string }> }
         notFound();
     }
 
-    const state = voucherState(voucher.redeemedAt, voucher.expiresAt, Math.floor(Date.now() / 1000));
+    const state = voucherState(voucher.redeemedAt, voucher.expiresAt, getCurrentUnixTimestamp());
 
     const message: Record<VoucherState, string> = {
         "valid": "Show this at the event to get your discount",
@@ -21,25 +28,55 @@ async function VoucherContent({ params }: { params: Promise<{ token: string }> }
     };
 
     return (
-        <section>
-            {voucher.signupName && (
-                <h1>Hi, {voucher.signupName}</h1>
-            )}
+        <section className="flex flex-col gap-5">
 
-            <h1>{voucher.discountPct}% off.</h1>
-            <h2>{voucher.code}</h2>
-            <h2>{voucher.eventName}</h2>
-            <h2>{new Date(voucher.eventStartsAt * 1000).toISOString()}</h2>
-            <p>{message[state]}</p>
+            <dl>
+                <dt className="text-sm text-neutral-dark/60 leading-none font-medium">Event</dt>
+                <dd className="leading-none">{voucher.eventName}</dd>
+            </dl>
+
+            <dl>
+                <dt className="text-sm text-neutral-dark/60 leading-none font-medium">Date & Time</dt>
+                <dd className="leading-none">{dateFormat(voucher.eventStartsAt)}</dd>
+            </dl>
+
+            <div className="flex justify-between items-center">
+                <dl>
+                    <dt className="text-sm text-neutral-dark/60 leading-none font-medium">Voucher Code</dt>
+                    <dd className="font-pixel text-3xl tracking-wider">{voucher.code}</dd>
+                </dl>
+                <dl>
+                    <dt className="text-sm text-neutral-dark/60 leading-none font-medium">Discount</dt>
+                    <dd>{voucher.discountPct}% off</dd>
+                </dl>
+            </div>
+
+            <dl className={`rounded-lg p-3 text-sm ${state === "valid" ? "bg-success/15" : "bg-error/15"}`}>
+                <dd>{message[state]}</dd>
+            </dl>
         </section>
+    );
+}
+
+export function TopVoucher() {
+    return (
+        <div className="flex flex-col items-center justify-center gap-2">
+            <PartyIcon />
+            <div className="text-center">
+                <h1 className="text-3xl mb-1">Congrats!</h1>
+                <p className="text-base leading-none text-neutral-dark/80">Your voucher has been issued successfully</p>
+            </div>
+        </div>
     );
 }
 
 
 export default function VoucherPage({ params }: { params: Promise<{ token: string }> }) {
     return (
-        <Suspense fallback="Loading...">
-            <VoucherContent params={params} />
-        </Suspense>
+        <main className="flex flex-col items-center min-h-dvh px-6 py-4">
+            <Suspense fallback="Loading...">
+                <Ticket top={<TopVoucher />} bottom={<VoucherContent params={params} />} />
+            </Suspense >
+        </main>
     );
 }
