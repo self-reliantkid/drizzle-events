@@ -47,12 +47,3 @@ export function isValidEmail(email: string): boolean {
 
     return true;
 }
-
-
-console.log(isValidEmail("a@b.co"));
-console.log(isValidEmail("a@b"));
-console.log(isValidEmail("a@@b.co"));
-console.log(isValidEmail("a b@c.co"));
-console.log(isValidEmail(""));
-console.log(isValidEmail("ada+ho me@example.com"));
-console.log(isValidEmail("a@.co"));
