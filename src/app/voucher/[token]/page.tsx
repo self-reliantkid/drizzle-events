@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { Ticket } from "@/components/Ticket";
 import { PartyIcon } from "@/components/PartyIcon";
 import { dateFormat } from "@/lib/format";
+import { VoucherQR } from "@/components/VoucherQr";
+
 
 export const metadata = { robots: { index: false } };
 
@@ -82,7 +84,20 @@ async function VoucherContent({ params }: { params: Promise<{ token: string }> }
                 </div>
 
                 <p className={tone[state]}>{message[state]}</p>
-            </section>} />
+            </section>}
+            stub={
+                state === "valid" ? (
+                    <>
+                        <VoucherQR value={voucher.code} />
+                        <p className="text-sm text-neutral-dark/70">Show this to staff at the event</p>
+                    </>
+                ) : (
+                    <div className="size-50 rounded-lg border-2 border-dashed border-neutral-dark/30 flex items-center justify-center">
+                        <span className="font-bold uppercase tracking-wider text-neutral-dark/50">Not valid</span>
+                    </div>
+                )
+            }
+        />
     );
 }
 
