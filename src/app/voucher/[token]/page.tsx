@@ -5,7 +5,10 @@ import { Suspense } from "react";
 import { Ticket } from "@/components/Ticket";
 import { PartyIcon } from "@/components/PartyIcon";
 import { dateFormat } from "@/lib/format";
+import { VoucherQR } from "@/components/VoucherQr";
 
+
+export const metadata = { robots: { index: false } };
 
 const heading: Record<VoucherState, { title: string; subtitle: string }> = {
     valid: { title: "Congrats!", subtitle: "Your voucher has been issued successfully" },
@@ -39,8 +42,8 @@ function TopVoucher({ name, state }: { name: string | null, state: VoucherState 
                 <PartyIcon />
             </div>
             <div className="text-center">
-                {name && <p className="text-sm text-neutral-dark/70">Hi, {name}</p>}
-                <h1 className="text-3xl mb-1">{title}</h1>
+                {name && <p className="text-sm text-neutral-dark/70 mb-1">Hi, {name}</p>}
+                <h1 className="text-3xl mb-2 font-semibold">{title}</h1>
                 <p className="text-base leading-none text-neutral-dark/80">{subtitle}</p>
             </div>
         </div>
@@ -80,15 +83,28 @@ async function VoucherContent({ params }: { params: Promise<{ token: string }> }
                     </dl>
                 </div>
 
-                <p role="status" className={tone[state]}>{message[state]}</p>
-            </section>} />
+                <p className={tone[state]}>{message[state]}</p>
+            </section>}
+            stub={
+                state === "valid" ? (
+                    <>
+                        <VoucherQR value={voucher.code} />
+                        <p className="text-sm text-neutral-dark/70">Show this to staff at the event</p>
+                    </>
+                ) : (
+                    <div className="size-50 rounded-lg border-2 border-dashed border-neutral-dark/30 flex items-center justify-center">
+                        <span className="font-bold uppercase tracking-wider text-neutral-dark/50">Not valid</span>
+                    </div>
+                )
+            }
+        />
     );
 }
 
 
 export default function VoucherPage({ params }: { params: Promise<{ token: string }> }) {
     return (
-        <main className="flex flex-col items-center min-h-dvh px-6 py-4">
+        <main className="flex flex-col items-center justify-center min-h-dvh px-6 py-4">
             <Suspense fallback={<div className="w-full max-w-xl h-96 bg-white rounded-2xl animate-pulse" />}>
                 <div className="flex flex-col items-center gap-4 w-full">
                     <VoucherContent params={params} />

@@ -25,7 +25,6 @@ html {
 	background-color: var(--color-neutral-light);
 	color: var(--color-neutral-dark);
 	color-scheme: light;
-	scroll-behavior: smooth;
 }
 
 
