@@ -17,7 +17,7 @@ const heading: Record<VoucherState, { title: string; subtitle: string }> = {
 };
 
 const message: Record<VoucherState, string> = {
-    "valid": "Show this at the event to get your discount",
+    "valid": "Redeem this at the Drizzle Shop to get your discount",
     "redeemed": "This voucher has already been used",
     "expired": "This voucher has expired"
 };
@@ -69,9 +69,15 @@ async function VoucherContent({ params }: { params: Promise<{ token: string }> }
                     <dd className="leading-none">{voucher.eventName}</dd>
                 </dl>
                 <dl>
-                    <dt className="text-sm text-neutral-dark/70 leading-none font-medium">Date & Time</dt>
+                    <dt className="text-sm text-neutral-dark/70 leading-none font-medium">Opens</dt>
                     <dd className="leading-none">{dateFormat(voucher.eventStartsAt)}</dd>
                 </dl>
+                {voucher.expiresAt !== null && (
+                    <dl>
+                        <dt className="text-sm text-neutral-dark/70 leading-none font-medium">Valid until</dt>
+                        <dd className="leading-none">{dateFormat(voucher.expiresAt)}</dd>
+                    </dl>
+                )}
                 <div className="flex justify-between items-center">
                     <dl>
                         <dt className="text-sm text-neutral-dark/70 leading-none font-medium">Voucher Code</dt>
@@ -89,7 +95,6 @@ async function VoucherContent({ params }: { params: Promise<{ token: string }> }
                 state === "valid" ? (
                     <>
                         <VoucherQR value={voucher.code} />
-                        <p className="text-sm text-neutral-dark/70">Show this to staff at the event</p>
                     </>
                 ) : (
                     <div className="size-50 rounded-lg border-2 border-dashed border-neutral-dark/30 flex items-center justify-center">
