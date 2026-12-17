@@ -20,7 +20,7 @@ export default async function Home() {
 				<p className="text-neutral-dark/80 mt-1">{dateFormat(event.startsAt)}</p>
 			</div>
 
-			<div role="timer" className="flex flex-col gap-8 w-full max-w-xl">
+			<div role="timer" className="flex flex-col gap-10 w-full max-w-xl">
 				<Countdown startsAt={event.startsAt} />
 			</div>
 
