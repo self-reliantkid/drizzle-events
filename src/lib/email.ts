@@ -15,8 +15,8 @@ export async function sendVerificationEmail({ to, token, eventName }: SendVerifi
     const { error } = await resend.emails.send({
         from: emailFrom,
         to: to,
-        subject: `Confirmation for ${eventName} event`,
-        text: `Good day. Thank you for expressing interest to be notified about the ${eventName} event. \n\nAs promised, below is the link to confirm your email and get your voucher worth ${discountPct}% off at the event. \n\n${link}\n\nNote that the link expires in 24 hours. We hope to see you soon. \nIf you didn't sign up, you can ignore this email. \n\nSena,\nDrizzle Hydration.`,
+        subject: `Confirm your email for ${eventName}`,
+        text: `Good day. Thank you for expressing interest to be notified about the ${eventName}. \n\nAs promised, below is the link to confirm your email and get your voucher worth ${discountPct}% off at the Drizzle Shop. \n\n${link}\n\n Drizzle shop opens on Sunday, 20 December at 7:00 PM GMT, and the voucher can be used at checkout until 11:59 PM GMT that night. \n\nNote that the link expires in 24 hours. If you didn't sign up, you can ignore this email. \n\nSena,\nDrizzle Hydration.`,
     });
 
     if (error) {
@@ -42,7 +42,7 @@ export async function sendVoucherEmail({ to, viewToken, eventName }: SendVoucher
         from: emailFrom,
         to: to,
         subject: `Your voucher link for ${eventName}`,
-        text: `You asked for your voucher link again. \n\n${link}\n\nShow this link at the  event to get your ${discountPct}% off. Note that the previous link sent no longer works.\n\nIf you didn't ask for this, you can ignore this email. \n\nSena,\nDrizzle Hydration.`,
+        text: `You asked for your voucher link again. \n\n${link}\n\nRedeem this voucher at the Drizzle Shop to get your ${discountPct}% off at checkout. This voucher is valid on Sunday, 20 December, from 7:00 PM until 11:59 PM GMT. Note that the previous link sent no longer works.\n\nIf you didn't ask for this, you can ignore this email. \n\nSena,\nDrizzle Hydration.`,
     });
 
     if (error) {
