@@ -52,7 +52,7 @@ export function Countdown({ startsAt }: { startsAt: number }) {
     }, []);
 
     if (now === null) {
-        return <CountdownView days="--" hours="--" minutes="--" seconds="--" />;
+        return <CountdownView days="-" hours="--" minutes="--" seconds="--" />;
     }
 
     const millisecs = Math.max(0, (startsAt * 1000) - now);

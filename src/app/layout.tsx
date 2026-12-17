@@ -5,11 +5,12 @@ import "./globals.css";
 
 export const metadata: Metadata = {
 	metadataBase: new URL(siteUrl),
-	title: "Drizzle Events",
-	description: "Events page for Drizzle Hydration",
+	title: {
+		default: "Drizzle Events",
+		template: "%s | Drizzle Events",
+	},
+	description: "Drizzle Hydration launches, popups, events and releases",
 	openGraph: {
-		title: "Drizzle Generis Release",
-		description: "Get early access and a 30% voucher",
 		siteName: "Drizzle Events",
 		type: "website",
 	},

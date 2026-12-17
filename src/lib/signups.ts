@@ -93,6 +93,26 @@ export async function verifySignup(token: string): Promise<VerifyResult> {
         }
 
         const id = Number(result.rows[0].id);
+
+        const voucherResult = await tx.execute({
+            sql: "SELECT events.voucher_expires_at FROM signups JOIN events ON events.id = signups.event_id WHERE signups.id = ?",
+            args: [id],
+        });
+
+        if (voucherResult.rows.length === 0) {
+            await tx.rollback();
+            throw new Error("Could not create voucher");
+        }
+
+        const rawExpiry = voucherResult.rows[0].voucher_expires_at;
+
+        if (rawExpiry === null) {
+            await tx.rollback();
+            throw new Error("Event has no voucher expiry");
+        }
+
+        const voucherExpiresAt = Number(rawExpiry);
+
         const viewToken = generateToken();
         const viewTokenHash = hashToken(viewToken);
 
@@ -101,8 +121,8 @@ export async function verifySignup(token: string): Promise<VerifyResult> {
         for (let i = 0; i < 5; i++) {
             const code = generateVoucherCode();
             const { rowsAffected } = await tx.execute({
-                sql: "INSERT INTO vouchers(signup_id, code, view_token_hash, discount_pct, created_at) VALUES(?, ?, ?, ?, ?) ON CONFLICT (code) DO NOTHING",
-                args: [id, code, viewTokenHash, discountPct, now],
+                sql: "INSERT INTO vouchers(signup_id, code, view_token_hash, discount_pct, created_at, expires_at) VALUES(?, ?, ?, ?, ?, ?) ON CONFLICT (code) DO NOTHING",
+                args: [id, code, viewTokenHash, discountPct, now, voucherExpiresAt],
             });
 
             if (rowsAffected === 1) {
